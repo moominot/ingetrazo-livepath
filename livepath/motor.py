@@ -14,7 +14,7 @@ import math
 
 from PySide6.QtGui import QMatrix4x4, QVector3D
 
-KEY = "liveline"
+KEY = "livepath"
 
 #: More copies than this are not made: a spacing typed in millimetres by
 #: mistake would freeze the program.

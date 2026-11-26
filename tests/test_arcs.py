@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from test_liveline import (V, Qt, click, closed_solid, ctx, motor, rect,
+from test_livepath import (V, Qt, click, closed_solid, ctx, motor, rect,
                             volume, window)  # noqa: F401 - the fixture too
 
 
@@ -112,7 +112,7 @@ def test_l_and_a_switch_between_line_and_arc(window):  # noqa: F811
     click(win, tool, 0, 0, kind="close")
     assert len(vp.scene.groups) == before + 1
     made = vp.scene.groups[-1]
-    assert made.ext["liveline"]["closed"] and closed_solid(made.mesh)
+    assert made.ext["livepath"]["closed"] and closed_solid(made.mesh)
 
 
 def test_starting_with_an_arc_and_closing_with_one(window):  # noqa: F811
@@ -131,7 +131,7 @@ def test_starting_with_an_arc_and_closing_with_one(window):  # noqa: F811
 
 
 def test_repeating_along_an_arc_in_the_window(window):  # noqa: F811
-    from test_liveline import box
+    from test_livepath import box
     win, panel = window
     vp = win.viewport
     post = box(10, 10, 0, 0.1, 0.1, 1.0)
@@ -147,7 +147,7 @@ def test_repeating_along_an_arc_in_the_window(window):  # noqa: F811
     key_press(win, Qt.Key_Return, chr(13))
     made = vp.scene.groups[-1]
     assert len(made.children) == 8
-    assert made.ext["liveline"]["spans"][0][0] == "arc"
+    assert made.ext["livepath"]["spans"][0][0] == "arc"
 
 
 def test_typed_segments_and_a_lone_passing_point(window):  # noqa: F811

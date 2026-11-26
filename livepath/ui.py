@@ -23,7 +23,7 @@ class Card(QGroupBox):
         super().__init__(title, parent)
         from PySide6.QtCore import QSettings
         from PySide6.QtWidgets import QFormLayout
-        self._key = "liveline/fold_" + key if key else ""
+        self._key = "livepath/fold_" + key if key else ""
         self.icon_key = icon
         self._forced = False
         self._lay = QVBoxLayout(self)

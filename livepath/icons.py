@@ -93,7 +93,7 @@ def _box(p, x, y, w, h, alpha=90):
     p.drawRect(r)
 
 
-def _liveline(p, ink):                       # a traced path and the pencil on it
+def _livepath(p, ink):                       # a traced path and the pencil on it
     _line(p, (6, 40), (18, 28), (28, 34))
     _dot(p, 6, 40, 3.5)
     _dot(p, 18, 28, 3.5)
@@ -204,7 +204,7 @@ def _object(p, ink):
 
 
 _DRAW = {
-    "liveline": _liveline, "wall": _wall, "repeat": _repeat, "rect": _rect,
+    "livepath": _livepath, "wall": _wall, "repeat": _repeat, "rect": _rect,
     "face": _face, "take": _take, "side_left": _side_left,
     "side_centre": _side_centre, "side_right": _side_right,
     "anchor_base": _anchor_base, "anchor_origin": _anchor_origin,

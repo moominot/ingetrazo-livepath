@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The «LiveLine» tab: what the pencil draws with."""
+"""The «LivePath» tab: what the pencil draws with."""
 from __future__ import annotations
 
 import json
@@ -11,10 +11,10 @@ from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QDoubleSpinBox,
 
 from . import icons, motor, wheel_guard
 from .texts import tr
-from .tool import LiveLineTool
+from .tool import LivePathTool
 from .ui import Card, CentredButton, flat_style
 
-_STORE = "liveline/settings"
+_STORE = "livepath/settings"
 ALIGNS = ("left", "center", "right")
 _ALIGN_NAMES = {"left": "Left", "center": "Centre", "right": "Right"}
 
@@ -196,14 +196,14 @@ class Choice(QWidget):
             self.buttons[value].setChecked(True)
 
 
-class LiveLinePanel(QScrollArea):
+class LivePathPanel(QScrollArea):
     def __init__(self, app) -> None:
         super().__init__()
         self.app = app
         self.settings = Settings()
         self.settings.load()
         self.settings.on_change = self._settings_changed
-        self.tool = LiveLineTool(self.settings, self._tool_state)
+        self.tool = LivePathTool(self.settings, self._tool_state)
         self._loading = False
         self.setWidgetResizable(True)
         self.setFrameShape(QScrollArea.NoFrame)
@@ -227,7 +227,7 @@ class LiveLinePanel(QScrollArea):
 
         self.draw = CentredButton()
         self.draw.setText(tr("Draw"))
-        self.draw.setIcon(icons.icon("liveline"))
+        self.draw.setIcon(icons.icon("livepath"))
         self.draw.setIconSize(QSize(22, 22))
         self.draw.setMinimumHeight(42)
         self.draw.setCheckable(True)

@@ -14,8 +14,8 @@ from . import motor
 from .texts import tr
 
 
-class LiveLineTool(Tool):
-    name = "LiveLine"
+class LivePathTool(Tool):
+    name = "LivePath"
     description = "Draw a path and get a wall along it, or copies of an object."
     vcb_label = "Length"
     axis_source = True

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The documentation's picture: a wall and a balustrade made with LiveLine,
+"""The documentation's picture: a wall and a balustrade made with LivePath,
 in a real IngeTrazo window with the panel beside them. Nothing is shown on
 screen, and the settings and data go to a throwaway folder.
 
@@ -11,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-home = tempfile.mkdtemp(prefix="liveline-shot-")
+home = tempfile.mkdtemp(prefix="livepath-shot-")
 os.environ["APPDATA"] = os.environ["XDG_DATA_HOME"] = home
 sys.path.insert(0, sys.argv[1])
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -32,8 +32,8 @@ fmt.setStencilBufferSize(8)
 fmt.setSamples(8)
 QSurfaceFormat.setDefaultFormat(fmt)
 app = QApplication([])
-QCoreApplication.setOrganizationName("liveline-shot")
-QCoreApplication.setApplicationName("liveline-shot")
+QCoreApplication.setOrganizationName("livepath-shot")
+QCoreApplication.setApplicationName("livepath-shot")
 
 from core import extensions, i18n  # noqa: E402
 from views.theme import apply_theme  # noqa: E402
@@ -49,8 +49,8 @@ from core.mesh import Mesh  # noqa: E402
 from views.extension_api import ExtensionApp  # noqa: E402
 from views.main_window import MainWindow  # noqa: E402
 
-import liveline  # noqa: E402
-from liveline import motor, panel as ll_panel, texts  # noqa: E402
+import livepath  # noqa: E402
+from livepath import motor, panel as ll_panel, texts  # noqa: E402
 
 extensions.plugin_dirs = lambda: [app_root() / "plugins"]
 apply_theme(app, "light")
@@ -60,13 +60,13 @@ win.resize(1400, 820)
 win.show()
 for _ in range(30):
     app.processEvents()
-ext = ExtensionApp(win, "liveline")
-liveline.setup(ext)
+ext = ExtensionApp(win, "livepath")
+livepath.setup(ext)
 texts.LANGUAGE = lambda: "ca"
 for dock in win.findChildren(QDockWidget):
-    if dock.objectName() == "extension_liveline":
-        liveline_dock = dock
-panel = win.findChildren(ll_panel.LiveLinePanel)[0]
+    if dock.objectName() == "extension_livepath":
+        livepath_dock = dock
+panel = win.findChildren(ll_panel.LivePathPanel)[0]
 
 vp = win.viewport
 scene = vp.scene
@@ -144,8 +144,8 @@ vp.notify_scene_changed()
 s = panel.settings
 s.piece, s.mode, s.spacing, s.fit, s.upright = piece, "repeat", 0.28, True, True
 panel.refresh()
-ext.show_panel(liveline_dock)
-win.resizeDocks([liveline_dock], [280], Qt.Horizontal)
+ext.show_panel(livepath_dock)
+win.resizeDocks([livepath_dock], [280], Qt.Horizontal)
 
 cam = vp.camera
 cam.target = V(0.1, 0.3, 0.8)

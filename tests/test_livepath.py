@@ -28,12 +28,12 @@ from core.group import Group, placement_points  # noqa: E402
 from core.mesh import Mesh  # noqa: E402
 from tools.base import ToolContext  # noqa: E402
 
-import liveline  # noqa: E402
-from liveline import motor, panel as pd_panel  # noqa: E402
+import livepath  # noqa: E402
+from livepath import motor, panel as pd_panel  # noqa: E402
 
 _app = QApplication.instance() or QApplication([])
-QCoreApplication.setOrganizationName("liveline-tests")
-QCoreApplication.setApplicationName("liveline-tests")
+QCoreApplication.setOrganizationName("livepath-tests")
+QCoreApplication.setApplicationName("livepath-tests")
 
 
 # ---- Helpers ------------------------------------------------------------------
@@ -264,16 +264,16 @@ def window(monkeypatch):
     from core.paths import app_root
     from views.extension_api import ExtensionApp
     from views.main_window import MainWindow
-    QSettings().remove("liveline")
+    QSettings().remove("livepath")
     monkeypatch.setattr(extensions, "plugin_dirs",
                         lambda: [app_root() / "plugins"])
     win = MainWindow()
     win.resize(1000, 700)
     win.show()
     _app.processEvents()
-    app = ExtensionApp(win, "liveline")
-    liveline.setup(app)
-    panel = next(iter(win.findChildren(pd_panel.LiveLinePanel)))
+    app = ExtensionApp(win, "livepath")
+    livepath.setup(app)
+    panel = next(iter(win.findChildren(pd_panel.LivePathPanel)))
     yield win, panel
     win._saved_version = win.viewport.scene.version
     win.close()
@@ -351,7 +351,7 @@ def test_closing_on_the_first_point_finishes(window):
         click(win, tool, x, y)
     click(win, tool, 0, 0, kind="close")
     assert len(vp.scene.groups) == before + 1 and not tool.points
-    assert vp.scene.groups[-1].ext["liveline"]["closed"]
+    assert vp.scene.groups[-1].ext["livepath"]["closed"]
 
 
 def test_repeating_the_selected_object(window):

@@ -1,4 +1,4 @@
-# LiveLine
+# LivePath
 
 - **Català:** murs i repeticions mentre dibuixes.
 - **Castellano:** muros y repeticiones mientras dibujas.
@@ -6,7 +6,7 @@
 
 Extensió d'IngeTrazo: traces un recorregut amb un llapis i veus en directe què en surt.
 
-![Un mur i una balustrada fets amb LiveLine, amb el tauler de l'extensió](docs/liveline.png)
+![Un mur i una balustrada fets amb LivePath, amb el tauler de l'extensió](docs/livepath.png)
 
 *Mur amb dos trams rectes i un arc (mode mur). La balustrada combina el sòcol i el passamà (mode mur) amb els balustres (mode repetició) sobre el mateix recorregut.*
 
@@ -17,11 +17,11 @@ Als murs, els arcs es parteixen en segments amb les arestes suavitzades. En repe
 
 ## Instal·lació
 
-Copia la carpeta `liveline/` (la que conté `__init__.py`) dins la carpeta de plugins d'IngeTrazo (**Extensions ▸ Obre la carpeta de plugins**) i reinicia el programa. Les proves es fan amb el codi d'IngeTrazo 0.6.3.2.
+Copia la carpeta `livepath/` (la que conté `__init__.py`) dins la carpeta de plugins d'IngeTrazo (**Extensions ▸ Obre la carpeta de plugins**) i reinicia el programa. Les proves es fan amb el codi d'IngeTrazo 0.6.3.2.
 
 ## Ús
 
-1. Obre la pestanya **LiveLine** i tria el mode.
+1. Obre la pestanya **LivePath** i tria el mode.
 2. En repetició, selecciona un grup o component. Amb un perfil de cara, selecciona la cara.
 3. **Dibuixa**, i clica punt rere punt.
 
@@ -50,11 +50,11 @@ INGETRAZO_SRC=<codi d'IngeTrazo> QT_QPA_PLATFORM=offscreen uv run --no-project -
 uv run --no-project --with pyside6 --with numpy python tests/panel_shots.py <codi d'IngeTrazo> <carpeta>
 ```
 
-La imatge de dalt es torna a fer amb `tools/doc_shot.py <codi d'IngeTrazo> docs/liveline.png`.
+La imatge de dalt es torna a fer amb `tools/doc_shot.py <codi d'IngeTrazo> docs/livepath.png`.
 
 ## Pendent
 
-- Editar el traç després de dibuixar-lo (moure punts, canviar el perfil o la distància). Els paràmetres ja es desen a `group.ext["liveline"]`.
+- Editar el traç després de dibuixar-lo (moure punts, canviar el perfil o la distància). Els paràmetres ja es desen a `group.ext["livepath"]`.
 - Biblioteca de perfils.
 - «Conjunts»: una barana amb barrots i passamà en un sol traç.
 

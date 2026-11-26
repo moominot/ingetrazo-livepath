@@ -10,10 +10,10 @@ from PySide6.QtCore import QCoreApplication, Qt  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 app = QApplication([])
-QCoreApplication.setOrganizationName("liveline-tests")
-QCoreApplication.setApplicationName("liveline-tests")
+QCoreApplication.setOrganizationName("livepath-tests")
+QCoreApplication.setApplicationName("livepath-tests")
 
-from liveline import panel as pd, texts  # noqa: E402
+from livepath import panel as pd, texts  # noqa: E402
 
 texts.LANGUAGE = lambda: "ca"
 from PySide6.QtGui import QColor  # noqa: E402
@@ -22,7 +22,7 @@ from views import theme  # noqa: E402
 # No theme is loaded here: give the icons the light theme's ink.
 theme.icon_ink = lambda: QColor(theme.ICON_INKS[theme.LIGHT])
 out = Path(sys.argv[2])
-panel = pd.LiveLinePanel(None)
+panel = pd.LivePathPanel(None)
 
 
 class _NoView:
