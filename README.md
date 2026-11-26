@@ -1,0 +1,63 @@
+# LiveLine
+
+- **Català:** murs i repeticions mentre dibuixes.
+- **Castellano:** muros y repeticiones mientras dibujas.
+- **English:** walls and repeats as you draw.
+
+Extensió d'IngeTrazo: traces un recorregut amb un llapis i veus en directe què en surt.
+
+![Un mur i una balustrada fets amb LiveLine, amb el tauler de l'extensió](docs/liveline.png)
+
+*Mur amb dos trams rectes i un arc (mode mur). La balustrada combina el sòcol i el passamà (mode mur) amb els balustres (mode repetició) sobre el mateix recorregut.*
+
+- **Mur:** un rectangle (gruix i alçada) o la cara seleccionada s'estira al llarg del traç, amb les cantonades a biaix.
+- **Repetició:** còpies d'un grup o component a una distància; l'eix vermell de l'objecte segueix el traç. Totes comparteixen geometria.
+
+Als murs, els arcs es parteixen en segments amb les arestes suavitzades. En repetició, les còpies es reparteixen sobre la corba sencera.
+
+## Instal·lació
+
+Copia la carpeta `liveline/` (la que conté `__init__.py`) dins la carpeta de plugins d'IngeTrazo (**Extensions ▸ Obre la carpeta de plugins**) i reinicia el programa. Les proves es fan amb el codi d'IngeTrazo 0.6.3.2.
+
+## Ús
+
+1. Obre la pestanya **LiveLine** i tria el mode.
+2. En repetició, selecciona un grup o component. Amb un perfil de cara, selecciona la cara.
+3. **Dibuixa**, i clica punt rere punt.
+
+| Acció | Com |
+|---|---|
+| Trams rectes o arcs | **L** o **A** |
+| Arc | des de l'últim punt: **A**, punt de pas, punt final |
+| Segments dels arcs | escriu `12s` i prem Intro |
+| Acabar | Intro o doble clic |
+| Tancar el recorregut | clic al primer punt |
+| Treure l'últim punt | Retrocés o Ctrl+Z |
+| Cancel·lar | Esc |
+| Canviar el costat (mur) o girar 90° (repetició) | Ctrl |
+| Longitud del tram | escriu el número i prem Intro (`x;y;z` per a un desplaçament) |
+| Abans del primer punt | el número és la distància (repetició) o el gruix, o `gruix;alçada` (mur) |
+
+Cada traç és un grup i un sol pas de desfer. El traç no es pot editar després.
+
+## Proves
+
+```bash
+INGETRAZO_SRC=<codi d'IngeTrazo> QT_QPA_PLATFORM=offscreen uv run --no-project --with pyside6 --with numpy --with pytest python -m pytest tests
+```
+
+```bash
+uv run --no-project --with pyside6 --with numpy python tests/panel_shots.py <codi d'IngeTrazo> <carpeta>
+```
+
+La imatge de dalt es torna a fer amb `tools/doc_shot.py <codi d'IngeTrazo> docs/liveline.png`.
+
+## Pendent
+
+- Editar el traç després de dibuixar-lo (moure punts, canviar el perfil o la distància). Els paràmetres ja es desen a `group.ext["liveline"]`.
+- Biblioteca de perfils.
+- «Conjunts»: una barana amb barrots i passamà en un sol traç.
+
+## Llicència
+
+GPL-3.0-or-later.
