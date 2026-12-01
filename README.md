@@ -13,6 +13,8 @@ Extensió d'IngeTrazo: traces un recorregut amb un llapis i veus en directe què
 - **Mur:** un rectangle (gruix i alçada) o la cara seleccionada s'estira al llarg del traç, amb les cantonades a biaix.
 - **Repetició:** còpies d'un grup o component a una distància; l'eix vermell de l'objecte segueix el traç. Totes comparteixen geometria.
 
+**El perfil d'un mur en un pendent** es pot mantenir **vertical** (per defecte: l'alçada es mesura a plom, els extrems es tallen a plom i les cantonades es fan a biaix en planta) o **perpendicular** al traç (s'inclina amb el pendent). En un traç pla són el mateix. El perfil vertical no pot fer una volta enrere exacta en planta, i en un traç totalment vertical es fa servir el perpendicular.
+
 Als murs, els arcs es parteixen en segments amb les arestes suavitzades. En repetició, les còpies es reparteixen sobre la corba sencera.
 
 ## Instal·lació

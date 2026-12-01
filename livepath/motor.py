@@ -215,18 +215,14 @@ def _edge_key(a, b) -> tuple:
     return (ka, kb) if ka <= kb else (kb, ka)
 
 
-def _seams(face, points, closed, smooth) -> list:
+def _seams(rings, points, smooth) -> list:
     """The edges of the profile's rings that stand at the ``smooth`` points
     of the path."""
-    from core.sweep import sweep_rings
-    if not smooth:
-        return []
-    got = sweep_rings(face, points, closed)
-    if got is None:
+    if not smooth or not rings:
         return []
     wanted = {_point_key(p) for p in smooth}
     out = []
-    for point, ring in zip(points, got[0]):
+    for point, ring in zip(points, rings):
         if _point_key(point) in wanted:
             for lp in ring:
                 out += [(a, lp[(i + 1) % len(lp)]) for i, a in enumerate(lp)]
@@ -244,6 +240,7 @@ def _soften(mesh, seams) -> None:
         first, second = (f.normal().normalized() for f in edge.faces)
         if QVector3D.dotProduct(first, second) > _SOFT_COS:
             edge.soft = True
+
 
 def rectangle_profile(width: float, height: float) -> list:
     return [[(0.0, 0.0), (width, 0.0), (width, height), (0.0, height)]]
@@ -317,28 +314,142 @@ def _section(loops, points) -> tuple:
     return [[p0 + right * u + up * v for u, v in lp] for lp in loops]
 
 
-def wall_preview(loops, points, closed=False, attrs=None,
-                 smooth=()) -> tuple:
-    """``(faces, lines)`` of the wall as it would come out; empty when the
-    path cannot be swept (it turns straight back, say)."""
+#: How the profile is held along the path: kept in vertical planes, or
+#: square to the path (leaning with it on a slope).
+SECTIONS = ("upright", "normal")
+
+
+def _project(points, direction, anchor, normal):
+    """``points`` slid along ``direction`` onto the plane through ``anchor``
+    with ``normal`` (``None`` when they run parallel to it)."""
+    k = QVector3D.dotProduct(direction, normal)
+    if abs(k) < 1e-9:
+        return None
+    return [p + direction * (QVector3D.dotProduct(anchor - p, normal) / k)
+            for p in points]
+
+
+def upright_rings(loops, pts, closed):
+    """The profile's rings at every point of the path, each in a VERTICAL
+    plane: ``u`` stays level and ``v`` plumb however the path climbs, and
+    the corners are mitred in plan. ``None`` if it cannot be done (the path
+    turns straight back in plan), or when the path is straight up."""
+    n = len(pts)
+    spans = n if closed else n - 1
+    dirs = [(pts[(i + 1) % n] - pts[i]).normalized() for i in range(spans)]
+    heads, last = [], None
+    for d in dirs:
+        last = _flat(d) or last
+        heads.append(last)
+    first = next((h for h in heads if h is not None), None)
+    if first is None:
+        return None
+    heads = [h or first for h in heads]
+
+    def joint(i):
+        if closed:
+            a, b = heads[(i - 1) % spans], heads[i % spans]
+        elif i == 0:
+            return heads[0]
+        elif i >= spans:
+            return heads[-1]
+        else:
+            a, b = heads[i - 1], heads[i]
+        total = a + b
+        return None if total.length() < 1e-9 else total.normalized()
+
+    right = _right_of(heads[0])
+    ring = [[pts[0] + right * u + _UP * v for u, v in lp] for lp in loops]
+    rings = []
+    for i in range(n):
+        plane = joint(i)
+        if plane is None:
+            return None
+        direction = dirs[0] if i == 0 else dirs[i - 1]
+        ring = [_project(lp, direction, pts[i], plane) for lp in ring]
+        if any(lp is None for lp in ring):
+            return None
+        rings.append(ring)
+    return rings
+
+
+def _quad(corners):
+    """``corners`` without repeated points, or ``None`` if fewer than three
+    are left (a ring that does not move there adds nothing)."""
+    out = []
+    for p in corners:
+        if not out or (p - out[-1]).length() >= 1e-9:
+            out.append(p)
+    if len(out) > 1 and (out[0] - out[-1]).length() < 1e-9:
+        out.pop()
+    return out if len(out) >= 3 else None
+
+
+def _ring_faces(rings, closed, attrs=None, caps="both") -> list:
+    """The wall as plain polygons: a quad per profile edge per span, and the
+    end caps of an open path."""
     from core.geometry import Face
-    from core.sweep import sweep_preview_faces
-    pts = clean_points(points, closed)
-    if len(pts) < 2:
-        return [], []
-    closed = closed and len(pts) >= 3
+    out = []
+    n = len(rings)
+    for s in range(n if closed else n - 1):
+        for lp0, lp1 in zip(rings[s], rings[(s + 1) % n]):
+            m = len(lp0)
+            for j in range(m):
+                quad = _quad([lp0[j], lp0[(j + 1) % m],
+                              lp1[(j + 1) % m], lp1[j]])
+                if quad:
+                    out.append(Face(quad, attrs=dict(attrs) if attrs else None))
+    if not closed:
+        near, far = rings[0], rings[-1]
+        out.append(Face(list(reversed(near[0])),
+                        [list(reversed(h)) for h in near[1:]],
+                        attrs=dict(attrs) if attrs else None))
+        if caps == "both":
+            out.append(Face(list(far[0]), [list(h) for h in far[1:]],
+                            attrs=dict(attrs) if attrs else None))
+    return out
+
+
+def _rings_and_faces(loops, pts, closed, attrs, section):
+    """``(rings, faces)`` of the wall for ``section``, or ``(None, None)``;
+    ``faces`` are the preview polygons, both end caps included."""
+    from core.geometry import Face
+    if section == "upright" and upright_rings(loops, pts, closed) is None \
+            and _flat(pts[-1] - pts[0]) is None \
+            and all(_flat(b - a) is None for a, b in zip(pts, pts[1:])):
+        section = "normal"                   # straight up: no vertical plane
+    if section == "upright":
+        rings = upright_rings(loops, pts, closed)
+        if rings is None:
+            return None, None
+        return rings, _ring_faces(rings, closed, attrs)
+    from core.sweep import sweep_preview_faces, sweep_rings
     ring = _section(loops, pts)
     face = Face(ring[0], ring[1:] or [], attrs=dict(attrs) if attrs else None)
+    got = sweep_rings(face, pts, closed)
     faces = sweep_preview_faces(face, pts, closed)
-    if not faces:
-        return [], []
+    if got is None or not faces:
+        return None, None
     if not closed:                           # the preview has no near cap
         faces = faces + [Face(list(reversed(ring[0])),
                               [list(reversed(h)) for h in ring[1:]],
                               attrs=face.attrs)]
+    return got[0], faces
+
+
+def wall_preview(loops, points, closed=False, attrs=None, smooth=(),
+                 section="upright") -> tuple:
+    """``(faces, lines)`` of the wall as it would come out; empty when the
+    path cannot be swept (it turns straight back, say)."""
+    pts = clean_points(points, closed)
+    if len(pts) < 2:
+        return [], []
+    closed = closed and len(pts) >= 3
+    rings, faces = _rings_and_faces(loops, pts, closed, attrs, section)
+    if not faces:
+        return [], []
     # The seams of the arcs are left out, as the finished wall will not show
     # them (the ones along a real corner of a coarse arc stay).
-    hidden = set()
     spans = len(pts) if closed else len(pts) - 1
     turns = [(pts[(i + 1) % len(pts)] - pts[i]).normalized()
              for i in range(spans)]
@@ -346,25 +457,44 @@ def wall_preview(loops, points, closed=False, attrs=None,
             if (closed or i > 0)
             and QVector3D.dotProduct(turns[i - 1], turns[i]) <= _SOFT_COS}
     gentle = [p for p in smooth if _point_key(p) not in bent]
-    hidden = {_edge_key(a, b) for a, b in _seams(face, pts, closed, gentle)}
+    hidden = {_edge_key(a, b) for a, b in _seams(rings, pts, gentle)}
     lines, seen = [], set()
     for f in faces:
         for lp in [f.vertices] + list(f.holes or []):
             for i, a in enumerate(lp):
                 b = lp[(i + 1) % len(lp)]
-                ka = (round(a.x(), 4), round(a.y(), 4), round(a.z(), 4))
-                kb = (round(b.x(), 4), round(b.y(), 4), round(b.z(), 4))
-                key = (ka, kb) if ka <= kb else (kb, ka)
+                key = _edge_key(a, b)
                 if key not in seen and key not in hidden:
                     seen.add(key)
                     lines.append((a, b))
     return faces, lines
 
 
+def _mesh_from_rings(rings, closed):
+    """The wall as a mesh, faces out, shallow bends between its facets
+    softened as in IngeTrazo's own sweep."""
+    from core.mesh import Mesh
+    from core.orient import orient_outward
+    mesh = Mesh()
+    for face in _ring_faces(rings, closed):
+        mesh.add_face(face.vertices, face.holes or None)
+    if not mesh.faces:
+        return None
+    orient_outward(mesh)
+    for e in mesh.edges:
+        if len(e.faces) == 2 and not e.soft:
+            a, b = (f.normal().normalized() for f in e.faces)
+            if 0.85 < QVector3D.dotProduct(a, b) < 0.99995:
+                e.soft = True
+    return mesh
+
+
 def build_wall(loops, points, closed=False, attrs=None, name="Wall",
-               smooth=()):
+               smooth=(), section="upright"):
     """The wall as one group, or ``None`` when the path cannot be swept.
-    ``smooth``: the path points whose seams are softened (:func:`arc_joints`)."""
+    ``smooth``: the path points whose seams are softened (:func:`arc_joints`).
+    ``section``: ``"upright"`` keeps the profile in vertical planes,
+    ``"normal"`` square to the path."""
     from core.geometry import Face
     from core.group import Group
     from core.mesh import Mesh
@@ -373,18 +503,26 @@ def build_wall(loops, points, closed=False, attrs=None, name="Wall",
     if len(pts) < 2:
         return None
     closed = closed and len(pts) >= 3
-    ring = _section(loops, pts)
-    seams = _seams(Face(ring[0], ring[1:] or []), pts, closed, smooth)
-    mesh = Mesh()
-    profile = mesh.add_face(ring[0], ring[1:] or None)
-    if not sweep_profile(mesh, profile, pts, closed) or not mesh.faces:
+    rings, faces = _rings_and_faces(loops, pts, closed, None, section)
+    if rings is None:
         return None
-    _soften(mesh, seams)
+    flat = all(_flat(b - a) is None for a, b in zip(pts, pts[1:]))
+    if section == "normal" or flat:
+        ring = _section(loops, pts)
+        mesh = Mesh()
+        profile = mesh.add_face(ring[0], ring[1:] or None)
+        if not sweep_profile(mesh, profile, pts, closed) or not mesh.faces:
+            return None
+    else:
+        mesh = _mesh_from_rings(rings, closed)
+        if mesh is None:
+            return None
+    _soften(mesh, _seams(rings, pts, smooth))
     if attrs:
         for f in mesh.faces:
             f.attrs.update(attrs)
     group = Group(mesh, name=name)
-    group.ext = {KEY: {"mode": "wall", "closed": closed,
+    group.ext = {KEY: {"mode": "wall", "closed": closed, "section": section,
                        "path": [_xyz(p) for p in pts],
                        "profile": [[[round(u, 6), round(v, 6)] for u, v in lp]
                                    for lp in loops]}}

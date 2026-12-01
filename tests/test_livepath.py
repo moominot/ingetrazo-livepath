@@ -9,9 +9,16 @@ from __future__ import annotations
 import math
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
+
+# The windows these tests open keep their autosave, settings and logs in a
+# throwaway folder: never in the user's (a session of theirs may be open).
+_HOME = tempfile.mkdtemp(prefix="livepath-tests-")
+for _var in ("APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME"):
+    os.environ[_var] = _HOME
 
 _SRC = os.environ.get("INGETRAZO_SRC")
 if not _SRC or not (Path(_SRC) / "core" / "group.py").is_file():
@@ -104,7 +111,8 @@ def test_a_closed_wall_joins_up_and_faces_out(path):
 
 
 def test_a_wall_up_a_slope_keeps_its_true_section():
-    g = motor.build_wall(rect(0.1, 0.1), [V(0, 0, 0), V(3, 0, 4)])
+    g = motor.build_wall(rect(0.1, 0.1), [V(0, 0, 0), V(3, 0, 4)],
+                         section="normal")
     assert volume(g.mesh) == pytest.approx(5 * 0.01, abs=1e-5)
 
 
@@ -256,6 +264,12 @@ def test_many_copies_preview_as_boxes():
 
 
 # ---- In the window ------------------------------------------------------------
+
+@pytest.fixture(autouse=True)
+def _never_the_users_data():
+    from core import autosave
+    assert str(autosave.autosave_dir()).startswith(_HOME), autosave.autosave_dir()
+
 
 @pytest.fixture
 def window(monkeypatch):

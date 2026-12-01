@@ -30,6 +30,19 @@ _TABLE = {
     "Left": ("Esquerra", "Izquierda"),
     "Centre": ("Centre", "Centro"),
     "Right": ("Dreta", "Derecha"),
+    "The profile stays": ("El perfil es manté", "El perfil se mantiene"),
+    "Perpendicular": ("Perpendicular", "Perpendicular"),
+    "The profile stays in vertical planes: on a slope its height is measured "
+    "plumb and its ends are cut plumb.": (
+        "El perfil queda en plans verticals: en un pendent, l'alçada es "
+        "mesura a plom i els extrems es tallen a plom.",
+        "El perfil queda en planos verticales: en una pendiente, la altura "
+        "se mide a plomo y los extremos se cortan a plomo."),
+    "The profile stays square to the path: on a slope it leans with it.": (
+        "El perfil queda perpendicular al traç: en un pendent s'inclina amb "
+        "ell.",
+        "El perfil queda perpendicular al trazo: en una pendiente se inclina "
+        "con él."),
     "Object": ("Objecte", "Objeto"),
     "Take the selected object": ("Agafa l'objecte seleccionat",
                                  "Tomar el objeto seleccionado"),

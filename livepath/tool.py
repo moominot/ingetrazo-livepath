@@ -285,7 +285,8 @@ class LivePathTool(Tool):
         if s.mode == "wall":
             return motor.build_wall(s.loops(), motor.polyline(spans), closed,
                                     s.attrs(), name=tr("Wall"),
-                                    smooth=motor.arc_joints(spans))
+                                    smooth=motor.arc_joints(spans),
+                                    section=s.section)
         spots = s.stations(spans, closed)
         poses = s.piece.poses(spots, s.upright, s.turn, s.anchor)
         info = {"spans": [span.to_json() for span in spans],
@@ -360,7 +361,8 @@ class LivePathTool(Tool):
         if s.mode == "wall":
             faces, lines = motor.wall_preview(s.loops(), path, closed,
                                               s.attrs(),
-                                              motor.arc_joints(spans))
+                                              motor.arc_joints(spans),
+                                              s.section)
             return faces, (lines or trace) + loose
         spots = s.stations(spans, closed)[:motor.MAX_COPIES]
         poses = s.piece.poses(spots, s.upright, s.turn, s.anchor)

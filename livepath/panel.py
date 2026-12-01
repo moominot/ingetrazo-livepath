@@ -22,7 +22,8 @@ _ALIGN_NAMES = {"left": "Left", "center": "Centre", "right": "Right"}
 class Settings:
     """The live values the tool draws with. All lengths in metres."""
 
-    SAVED = ("mode", "source", "width", "height", "align", "face_loops",
+    SAVED = ("mode", "source", "width", "height", "align", "section",
+             "face_loops",
              "face_attrs", "anchor", "turn", "spacing", "fit", "upright",
              "first", "last")
 
@@ -32,6 +33,7 @@ class Settings:
         self.width = 0.15
         self.height = 2.5
         self.align = "center"
+        self.section = "upright"          # "upright" | "normal"
         self.face_loops = None
         self.face_attrs = None
         self.piece = None                 # motor.Piece, this session only
@@ -280,6 +282,16 @@ class LivePathPanel(QScrollArea):
             ("right", tr("Right"), "side_right", "")],
             lambda v: self._set("align", v))
         box.addWidget(self.align)
+        box.addWidget(_caption(tr("The profile stays")))
+        self.section = Choice([
+            ("upright", tr("Vertical"), "upright", tr(
+                "The profile stays in vertical planes: on a slope its height "
+                "is measured plumb and its ends are cut plumb.")),
+            ("normal", tr("Perpendicular"), "leaning", tr(
+                "The profile stays square to the path: on a slope it leans "
+                "with it."))],
+            lambda v: self._set("section", v))
+        box.addWidget(self.section)
         lay.addWidget(card)
 
     def _build_object(self, lay) -> None:
@@ -378,6 +390,7 @@ class LivePathPanel(QScrollArea):
             self.mode.set(s.mode)
             self.source.set(s.source)
             self.align.set(s.align)
+            self.section.set(s.section)
             self.anchor.set(s.anchor)
             self.fit.set(bool(s.fit))
             self.upright.set(bool(s.upright))
