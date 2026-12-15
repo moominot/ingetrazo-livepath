@@ -51,6 +51,9 @@ class LivePathTool(Tool):
         self.chain_first_point = None
         self.chain_vertices: list = []
         self.work_plane = None
+        #: Which way the last segment went: what a typed length follows when
+        #: the cursor still sits on the last point.
+        self._heading = None
         self._cache = None
 
     # As the Line tool, the axes pull the point — of a straight span only:
@@ -119,6 +122,10 @@ class LivePathTool(Tool):
                 return
             self.spans.append(self._span_to(QVector3D(point)))
             self.through = None
+        if points:
+            ahead = QVector3D(point) - points[-1]
+            if ahead.length() > 1e-9:
+                self._heading = ahead.normalized()
         self._sync()
         viewport.update()
 
@@ -241,29 +248,46 @@ class LivePathTool(Tool):
                               2500)
         viewport.update()
 
+    def _typed_heading(self, start):
+        """The way a typed length goes from ``start``: towards the cursor,
+        or — with the cursor still on the point, as right after a click or a
+        typed length — as the last segment went."""
+        if self.hover_point is not None:
+            delta = self.hover_point - start
+            if delta.length() > 1e-6:
+                return delta.normalized()
+        return self._heading
+
     def on_value(self, viewport, value) -> bool:
         """Before the first point a number sets the measures; after it, it
-        is how far the next point is, towards the cursor (or ``x;y;z`` from
-        the last one)."""
+        is how long the segment is from the last point, towards the cursor
+        (negative: the other way), or ``x;y;z`` from that point. For an arc
+        whose passing point is down, the length is its chord, start to end;
+        the passing point stays where it was clicked."""
         if not self.points:
             ok = self.settings.typed(value)
             if ok:
                 self._cache = None
                 viewport.update()
             return ok
-        start = self.points[-1] if self.through is None else self.through
+        start = self.points[-1]
         if isinstance(value, tuple):
             if len(value) != 3 or not all(isinstance(v, (int, float))
                                           for v in value):
                 return False
             end = start + QVector3D(*value)
         else:
-            if self.hover_point is None or abs(value) < 1e-9:
+            if abs(value) < 1e-9:
                 return False
-            delta = self.hover_point - start
-            if delta.length() < 1e-9:
+            way = self._typed_heading(start)
+            if way is None:
+                viewport.flash_status(
+                    tr("Move the cursor to say which way the segment goes."),
+                    3500)
                 return False
-            end = start + delta.normalized() * value
+            end = start + way * value
+        if (end - start).length() < 1e-9:
+            return False
         if self._closes(end):
             self._close(viewport)
             return True
@@ -376,23 +400,26 @@ class LivePathTool(Tool):
         return self._preview()[1]
 
     def value_label(self):
-        """The length of the segment being drawn, beside it and in the box;
-        for an arc with its passing point down, its radius."""
+        """The length of the segment being drawn, beside it and in the box
+        (what typing sets); for an arc with its passing point down, its
+        chord and radius. With the cursor on the last point, a zero where a
+        typed length shows."""
         if not self.points or self.hover_point is None:
             return None
         from core.units import fmt_len
-        a = self.points[-1] if self.through is None else self.through
+        a = self.points[-1]
         b = self.hover_point
         if (b - a).length() < 1e-5:
-            return None
+            return fmt_len(0.0), a
+        text = fmt_len((b - a).length())
         if self.through is not None:
             span = self._span_to(b)
             if span.kind == "arc":
-                return "R " + fmt_len(span.radius), b
-        return fmt_len((b - a).length()), (a + b) * 0.5
+                text += " · R " + fmt_len(span.radius)
+        return text, (a + b) * 0.5
 
     def status_clause(self) -> str:
-        return tr("{kind} · L = line · A = arc · Enter or double click = "
-                  "finish · Ctrl = {what}",
+        return tr("{kind} · L = line · A = arc · type a length + Enter · "
+                  "Enter or double click = finish · Ctrl = {what}",
                   kind=tr("Line" if self.draw_kind == "line" else "Arc"),
                   what=self.settings.cycle_name())

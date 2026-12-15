@@ -37,7 +37,8 @@ Copia la carpeta `livepath/` (la que conté `__init__.py`) dins la carpeta de pl
 | Treure l'últim punt | Retrocés o Ctrl+Z |
 | Cancel·lar | Esc |
 | Canviar el costat (mur) o girar 90° (repetició) | Ctrl |
-| Longitud del tram | escriu el número i prem Intro (`x;y;z` per a un desplaçament) |
+| Longitud del tram | escriu el número i prem Intro: el tram surt de l'últim punt cap al cursor (negatiu, cap a l'altra banda). Admet les unitats del document (`2,5`, `2.5`, `30cm`, `1'6"`…) i es veu al camp de valors i vora el tram. Retrocés esborra una xifra; Esc, l'escrit. Amb el cursor sobre l'últim punt, segueix la direcció del tram anterior. `x;y;z` és un desplaçament |
+| Longitud d'un arc | amb el punt de pas posat, és la **corda** (del punt inicial al final); el punt de pas no es mou. El camp mostra la corda i el radi (`R`). Abans del punt de pas, és la distància fins a aquest punt |
 | Abans del primer punt | el número és la distància (repetició) o el gruix, o `gruix;alçada` (mur) |
 
 Cada traç és un grup i un sol pas de desfer. El traç no es pot editar després.

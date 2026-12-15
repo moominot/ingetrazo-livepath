@@ -93,7 +93,7 @@ def test_l_and_a_switch_between_line_and_arc(window):  # noqa: F811
     click(win, tool, 6, 2)                          # the passing point
     assert tool.through is not None and len(tool.spans) == 1
     tool.on_hover(ctx(win, 4, 4))
-    assert tool.value_label()[0].startswith("R ")
+    assert " · R " in tool.value_label()[0]      # chord and radius
     assert len(tool.preview_faces()) > 20           # the curve, live
     click(win, tool, 4, 4)
     assert [s.kind for s in tool.spans] == ["line", "arc"]

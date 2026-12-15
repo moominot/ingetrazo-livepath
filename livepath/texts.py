@@ -102,12 +102,15 @@ _TABLE = {
     "Click point after point in the view. L = line, A = arc.": (
         "Clica punt rere punt a la vista. L = línia, A = arc.",
         "Haz clic punto tras punto en la vista. L = línea, A = arco."),
-    "{kind} · L = line · A = arc · Enter or double click = finish · "
-    "Ctrl = {what}": (
-        "{kind} · L = línia · A = arc · Enter o doble clic = acaba · "
-        "Ctrl = {what}",
-        "{kind} · L = línea · A = arco · Intro o doble clic = terminar · "
-        "Ctrl = {what}"),
+    "{kind} · L = line · A = arc · type a length + Enter · Enter or double "
+    "click = finish · Ctrl = {what}": (
+        "{kind} · L = línia · A = arc · escriu una llargada + Intro · Intro o "
+        "doble clic = acaba · Ctrl = {what}",
+        "{kind} · L = línea · A = arco · escribe una longitud + Intro · Intro "
+        "o doble clic = terminar · Ctrl = {what}"),
+    "Move the cursor to say which way the segment goes.": (
+        "Mou el cursor per indicar cap a on va el tram.",
+        "Mueve el cursor para indicar hacia dónde va el tramo."),
     "Line": ("Línia", "Línea"),
     "Arc": ("Arc", "Arco"),
     "Arc: click its start, a point it passes through, and its end": (
