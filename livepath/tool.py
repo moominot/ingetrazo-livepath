@@ -16,12 +16,15 @@ from .texts import tr
 
 class LivePathTool(Tool):
     name = "LivePath"
-    description = "Draw a path and get a wall along it, or copies of an object."
     vcb_label = "Length"
     axis_source = True
     axis_source_empty_only = True
     wireframe_color = (0.13, 0.17, 0.23, 1.0)
     wireframe_depth_tested = True
+
+    @property
+    def description(self) -> str:
+        return tr("Draw a path and get a wall along it, or copies of an object.")
 
     def __init__(self, settings, on_state=None) -> None:
         #: The panel's live values (see ``panel.Settings``).

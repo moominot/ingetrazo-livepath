@@ -6,6 +6,9 @@ LANGUAGE = lambda: "en"  # noqa: E731 - setup() points it at IngeTrazo's
 
 #: English -> (Catalan, Spanish)
 _TABLE = {
+    "Draw a path and get a wall along it, or copies of an object.": (
+        "Dibuixa un traç i obtén un mur al llarg, o còpies d'un objecte.",
+        "Dibuja un trazo y obtén un muro a lo largo, o copias de un objeto."),
     "Wall": ("Mur", "Muro"),
     "Repeat": ("Repetició", "Repetición"),
     "Sweep a profile along the path": (
