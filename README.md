@@ -1,5 +1,7 @@
 # LivePath
 
+**Web de les extensions:** <https://moominot.github.io/extensions-ingetrazo/>
+
 - **Català:** murs i repeticions mentre dibuixes.
 - **Castellano:** muros y repeticiones mientras dibujas.
 - **English:** walls and repeats as you draw.
